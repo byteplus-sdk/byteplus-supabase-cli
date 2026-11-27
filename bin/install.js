@@ -42,9 +42,6 @@ const BINARY = "byteplus-supabase-cli";
 const SKILL_NAME = "byteplus-supabase";
 const LEGACY_SKILL_NAMES = [
   "byteplus-supabase-cli",
-  "byteplus-supabase",
-  "bytedcloud-supabase-cli",
-  "bytedcloud-supabase",
 ];
 const SKILL_ROOT = path.join(os.homedir(), ".agents", "skills");
 const BUNDLED_SKILL_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", SKILL_NAME);
@@ -64,16 +61,6 @@ function copyDirectory(source, target) {
   }
 }
 
-function removeLegacySkills() {
-  for (const skillName of LEGACY_SKILL_NAMES) {
-    try {
-      run("npx", ["-y", "skills", "remove", skillName, "-g", "-y"], { cwd: os.tmpdir() });
-    } catch (err) {
-      console.error(`(Legacy Skill ${skillName} cleanup skipped: ${err.message})`);
-    }
-  }
-}
-
 function installBundledSkill(force) {
   const target = path.join(SKILL_ROOT, SKILL_NAME);
   if (process.env.BYTED_SUPABASE_CLI_SKIP_SKILL_INSTALL === "1") {
@@ -81,7 +68,6 @@ function installBundledSkill(force) {
     return;
   }
   try {
-    removeLegacySkills();
     if (!fs.existsSync(path.join(BUNDLED_SKILL_DIR, "SKILL.md"))) {
       throw new Error(`bundled Skill is missing SKILL.md at ${BUNDLED_SKILL_DIR}`);
     }
