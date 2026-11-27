@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageName = "@byteplus-supabase/cli";
 
-test("release contract uses main and the canonical npm package", () => {
+test("release contract uses master and the canonical npm package", () => {
   const release = fs.readFileSync(path.join(root, "scripts/release.mjs"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const workflow = fs.readFileSync(path.join(root, ".github/workflows/release.yml"), "utf8");
@@ -41,33 +41,40 @@ test("release contract uses main and the canonical npm package", () => {
   assert.match(release, /const REGISTRY = "https:\/\/registry\.npmjs\.org\/"/);
   assert.match(release, /delete process\.env\.NPM_REGISTRY/);
   assert.doesNotMatch(release, /REGISTRY\s*=\s*process\.env\.NPM_REGISTRY/);
-  assert.match(release, /RELEASE_BRANCH\s*=\s*process\.env\.RELEASE_BRANCH\s*\|\|\s*"main"/);
-  assert.match(workflow, /RELEASE_BRANCH:\s*main/);
+  assert.match(release, /const RELEASE_BRANCH = "master";/);
+  assert.doesNotMatch(release, /process\.env\.RELEASE_BRANCH/);
+  assert.match(workflow, /RELEASE_BRANCH:\s*master/);
+  assert.match(workflow, /tags:\s*\n\s*-\s*"v\*\.\*\.\*"/);
   assert.doesNotMatch(release, /@bytedance-supabase\/cli/);
   assert.match(release, /byteplus-supabase-cli/);
   assert.doesNotMatch(workflow, /BINARY:\s+byted-supabase-cli\b/);
   assert.match(workflow, /BINARY:\s+byteplus-supabase-cli\b/);
 });
 
-test("release dry-run reaches tag validation on main without publishing", () => {
-  const branch = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
-    cwd: root,
-    encoding: "utf8",
-  }).stdout.trim();
-  const result = spawnSync(process.execPath, [path.join(root, "scripts/release.mjs"), "--dry-run"], {
-    cwd: root,
-    env: {...process.env, RELEASE_BRANCH: branch},
-    encoding: "utf8",
-  });
-  const output = `${result.stdout}\n${result.stderr}`;
-
-  assert.notEqual(result.status, 0);
-  assert.doesNotMatch(output, /Releases must run on 'master'/);
-  assert.match(output, /HEAD has no semver tag|HEAD has multiple semver tags|Working tree is not clean/);
-  assert.doesNotMatch(output, /npm publish/);
+test("release rejects a non-master branch even with an environment override", () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "byteplus-release-branch-"));
+  try {
+    fs.mkdirSync(path.join(temp, "scripts"));
+    fs.copyFileSync(path.join(root, "scripts/release.mjs"), path.join(temp, "scripts/release.mjs"));
+    const init = spawnSync("git", ["init", "-b", "feature-release"], {cwd: temp, encoding: "utf8"});
+    assert.equal(init.status, 0, init.stderr);
+    const commit = spawnSync("git", ["-c", "user.name=Release Test", "-c", "user.email=release@example.com", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "test fixture"], {cwd: temp, encoding: "utf8"});
+    assert.equal(commit.status, 0, commit.stderr);
+    const result = spawnSync(process.execPath, ["scripts/release.mjs", "--dry-run"], {
+      cwd: temp,
+      env: {...process.env, RELEASE_BRANCH: "feature-release", RELEASE_CONFIG: path.join(temp, "absent.env")},
+      encoding: "utf8",
+    });
+    const output = `${result.stdout}\n${result.stderr}`;
+    assert.notEqual(result.status, 0);
+    assert.match(output, /Releases must run on 'master', but HEAD is on 'feature-release'/);
+    assert.doesNotMatch(output, /npm publish|building/);
+  } finally {
+    fs.rmSync(temp, {recursive: true, force: true});
+  }
 });
 
-test("release dry-run builds a tagged clean main checkout", {timeout: 180_000}, () => {
+test("release dry-run builds a tagged clean master checkout", {timeout: 180_000}, () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "byteplus-release-dry-run-"));
   const checkout = path.join(temp, "checkout");
   const fakeBin = path.join(temp, "bin");
@@ -80,7 +87,7 @@ test("release dry-run builds a tagged clean main checkout", {timeout: 180_000}, 
     });
     assert.equal(clone.status, 0, `${clone.stdout}\n${clone.stderr}`);
     for (const args of [
-      ["checkout", "-b", "main", "HEAD"],
+      ["checkout", "-B", "master", "HEAD"],
       ["tag", tag],
     ]) {
       const result = spawnSync("git", args, {cwd: checkout, encoding: "utf8"});
@@ -105,7 +112,7 @@ test("release dry-run builds a tagged clean main checkout", {timeout: 180_000}, 
       env: {
         ...process.env,
         PATH: `${fakeBin}${path.delimiter}${process.env.PATH || ""}`,
-        RELEASE_BRANCH: "main",
+        RELEASE_BRANCH: "master",
       },
       encoding: "utf8",
     });

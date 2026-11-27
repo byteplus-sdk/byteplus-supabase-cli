@@ -44,7 +44,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_BRANCH: main
+  RELEASE_BRANCH: master
   BINARY: byteplus-supabase-cli
 
 jobs:
@@ -52,7 +52,7 @@ jobs:
     name: Create GitHub Release
     runs-on: ubuntu-latest
     steps:
-      # fetch-depth: 0 brings origin/main for the ancestry check and the
+      # fetch-depth: 0 brings origin/master for the ancestry check and the
       # previous tags for the release-notes range.
       - uses: actions/checkout@v4
         with:
