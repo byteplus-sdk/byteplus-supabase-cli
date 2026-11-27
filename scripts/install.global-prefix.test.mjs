@@ -95,10 +95,6 @@ test("installer uses npm default global prefix and installs the standalone Skill
     "npm install -g @byteplus-supabase/cli@latest",
     "npm prefix -g",
     "cli __warm-cache",
-    "npx -y skills remove byteplus-supabase-cli -g -y",
-    "npx -y skills remove byteplus-supabase -g -y",
-    "npx -y skills remove bytedcloud-supabase-cli -g -y",
-    "npx -y skills remove bytedcloud-supabase -g -y",
   ]);
   const npmCwds = fs.readFileSync(`${f.log}.pwd`, "utf8").trim().split("\n");
   assert.equal(npmCwds.length, 2);
@@ -113,8 +109,14 @@ test("installer uses npm default global prefix and installs the standalone Skill
   assert.doesNotMatch(result.stderr, /PATH.*added|PATH.*modified/);
 });
 
-test("installer continues when legacy Skills are not installed", () => {
+test("installer preserves existing Skills without invoking external cleanup", () => {
   const f = fixture();
+  const existingSkill = path.join(f.home, ".agents", "skills", "byteplus-supabase", "SKILL.md");
+  const otherSkill = path.join(f.home, ".agents", "skills", "bytedcloud-supabase", "SKILL.md");
+  for (const skill of [existingSkill, otherSkill]) {
+    fs.mkdirSync(path.dirname(skill), { recursive: true });
+    fs.writeFileSync(skill, "existing Skill");
+  }
   const result = spawnSync(process.execPath, [INSTALLER], {
     env: { ...f.env, INSTALL_TEST_NPX_STATUS: "1" },
     encoding: "utf8",
@@ -122,8 +124,10 @@ test("installer continues when legacy Skills are not installed", () => {
   });
 
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(fs.existsSync(path.join(f.home, ".agents", "skills", "byteplus-supabase", "SKILL.md")), true);
-  assert.match(result.stderr, /Legacy Skill .* cleanup skipped/);
+  assert.equal(fs.readFileSync(existingSkill, "utf8"), "existing Skill");
+  assert.equal(fs.readFileSync(otherSkill, "utf8"), "existing Skill");
+  assert.ok(calls(f).every(call => !call.startsWith("npx ")));
+  assert.doesNotMatch(result.stderr, /bytedcloud|cleanup skipped|SKILLS_NO_MATCHING_SKILLS/);
 });
 
 test("uninstaller requires confirmation and removes CLI data and legacy cache", () => {
@@ -131,6 +135,8 @@ test("uninstaller requires confirmation and removes CLI data and legacy cache", 
   fs.mkdirSync(path.join(f.home, ".byteplus-supabase", "cache", "native"), { recursive: true });
   fs.mkdirSync(path.join(f.home, ".byteplus-supabase-cli", "0.1.0"), { recursive: true });
   fs.mkdirSync(path.join(f.home, ".agents", "skills", "byteplus-supabase"), { recursive: true });
+  const otherSkill = path.join(f.home, ".agents", "skills", "bytedcloud-supabase");
+  fs.mkdirSync(otherSkill, { recursive: true });
   const result = spawnSync(process.execPath, [INSTALLER, "uninstall", "--yes"], {
     env: f.env,
     encoding: "utf8",
@@ -139,6 +145,7 @@ test("uninstaller requires confirmation and removes CLI data and legacy cache", 
   assert.equal(fs.existsSync(path.join(f.home, ".byteplus-supabase")), false);
   assert.equal(fs.existsSync(path.join(f.home, ".byteplus-supabase-cli")), false);
   assert.equal(fs.existsSync(path.join(f.home, ".agents", "skills", "byteplus-supabase")), false);
+  assert.equal(fs.existsSync(otherSkill), true);
 });
 
 test("uninstaller still removes local data when npm uninstall fails", () => {
