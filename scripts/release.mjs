@@ -33,7 +33,7 @@
 //     main package LAST, so the main package's deps always already exist.
 //
 // Safety rails — ALL enforced before anything is published:
-//   1. Must run on the release branch (default: main; override RELEASE_BRANCH).
+//   1. Must run on master; the release branch cannot be overridden.
 //   2. Working tree must be clean.
 //   3. HEAD must carry exactly one semver tag vX.Y.Z; that tag IS the version.
 //   4. The open-source CLI must be a pinned remote require in go.mod (never a
@@ -54,7 +54,7 @@
 // re-cloning never touches the secret). Default path:
 //   $RELEASE_CONFIG  or  ~/.config/byteplus-supabase-cli/release.env
 // Format: KEY=VALUE lines ('#' comments). Recognized keys: NODE_AUTH_TOKEN
-// (required unless ~/.npmrc already has npm auth) and optionally RELEASE_BRANCH.
+// (required unless ~/.npmrc already has npm auth).
 // Real environment variables win; the file only fills gaps. A prior `npm login`
 // also works as a fallback.
 // The token is never written to disk by this script — the generated .npmrc
@@ -127,7 +127,7 @@ loadConfig();
 const REGISTRY = "https://registry.npmjs.org/";
 process.env.NPM_CONFIG_REGISTRY = REGISTRY;
 delete process.env.NPM_REGISTRY;
-const RELEASE_BRANCH = process.env.RELEASE_BRANCH || "main";
+const RELEASE_BRANCH = "master";
 // Host portion of the registry, used to scope the auth token in .npmrc
 // (`//host/path/:_authToken=...`). npm keys auth by the registry's host+path.
 const REGISTRY_AUTH_KEY = REGISTRY.replace(/^https?:\/\//, "").replace(/\/*$/, "/");
