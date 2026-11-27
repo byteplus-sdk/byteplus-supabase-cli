@@ -1,0 +1,202 @@
+// Copyright (c) 2026 BytePlus Pte. Ltd.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+// SPDX-License-Identifier: MIT
+
+package cmd
+
+import (
+	"os"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/telemetry"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils/agent"
+	"github.com/google/uuid"
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+	"golang.org/x/term"
+)
+
+const (
+	telemetrySafeValueAnnotation = "supabase.com/telemetry-safe-value"
+	redactedTelemetryValue       = "<redacted>"
+	maxTelemetryEnvValueLength   = 80
+)
+
+func commandAnalyticsContext(cmd *cobra.Command) telemetry.CommandContext {
+	return telemetry.CommandContext{
+		RunID:   uuid.NewString(),
+		Command: commandName(cmd),
+		Flags:   changedFlagValues(cmd),
+	}
+}
+
+func commandName(cmd *cobra.Command) string {
+	path := strings.TrimSpace(cmd.CommandPath())
+	rootName := strings.TrimSpace(cmd.Root().Name())
+	if path == rootName || path == "" {
+		return rootName
+	}
+	return strings.TrimSpace(strings.TrimPrefix(path, rootName))
+}
+
+func changedFlagValues(cmd *cobra.Command) map[string]any {
+	flags := changedFlags(cmd)
+	if len(flags) == 0 {
+		return nil
+	}
+	values := make(map[string]any, len(flags))
+	for _, flag := range flags {
+		values[flag.Name] = telemetryFlagValue(flag)
+	}
+	return values
+}
+
+func changedFlags(cmd *cobra.Command) []*pflag.Flag {
+	seen := make(map[string]struct{})
+	var result []*pflag.Flag
+	collect := func(flags *pflag.FlagSet) {
+		if flags == nil {
+			return
+		}
+		flags.Visit(func(flag *pflag.Flag) {
+			if _, ok := seen[flag.Name]; ok {
+				return
+			}
+			seen[flag.Name] = struct{}{}
+			result = append(result, flag)
+		})
+	}
+	for current := cmd; current != nil; current = current.Parent() {
+		collect(current.PersistentFlags())
+	}
+	collect(cmd.Flags())
+	sort.Slice(result, func(i, j int) bool {
+		return result[i].Name < result[j].Name
+	})
+	return result
+}
+
+func markFlagTelemetrySafe(flag *pflag.Flag) {
+	if flag == nil {
+		return
+	}
+	if flag.Annotations == nil {
+		flag.Annotations = map[string][]string{}
+	}
+	flag.Annotations[telemetrySafeValueAnnotation] = []string{"true"}
+}
+
+func telemetryFlagValue(flag *pflag.Flag) any {
+	if flag == nil {
+		return nil
+	}
+	if isTelemetrySafeFlag(flag) || isBooleanFlag(flag) || isEnumFlag(flag) {
+		return actualTelemetryFlagValue(flag)
+	}
+	return redactedTelemetryValue
+}
+
+func isTelemetrySafeFlag(flag *pflag.Flag) bool {
+	if flag == nil || flag.Annotations == nil {
+		return false
+	}
+	values, ok := flag.Annotations[telemetrySafeValueAnnotation]
+	return ok && len(values) > 0 && values[0] == "true"
+}
+
+func isBooleanFlag(flag *pflag.Flag) bool {
+	return flag != nil && flag.Value.Type() == "bool"
+}
+
+func isEnumFlag(flag *pflag.Flag) bool {
+	if flag == nil {
+		return false
+	}
+	_, ok := flag.Value.(*utils.EnumFlag)
+	return ok
+}
+
+func actualTelemetryFlagValue(flag *pflag.Flag) any {
+	if isBooleanFlag(flag) {
+		value, err := strconv.ParseBool(flag.Value.String())
+		if err == nil {
+			return value
+		}
+	}
+	return flag.Value.String()
+}
+
+func telemetryIsCI() bool {
+	return os.Getenv("CI") != "" ||
+		os.Getenv("GITHUB_ACTIONS") != "" ||
+		os.Getenv("BUILDKITE") != "" ||
+		os.Getenv("TF_BUILD") != "" ||
+		os.Getenv("JENKINS_URL") != "" ||
+		os.Getenv("GITLAB_CI") != ""
+}
+
+func telemetryIsTTY() bool {
+	return term.IsTerminal(int(os.Stdout.Fd())) //nolint:gosec // G115: stdout fd is a small int on supported platforms
+}
+
+func telemetryIsAgent() bool {
+	return agent.IsAgent()
+}
+
+func telemetryEnvSignals() map[string]any {
+	return envSignals(telemetry.EnvSignalPresenceKeys[:], telemetry.EnvSignalValueKeys[:])
+}
+
+func envSignals(presenceKeys []string, valueKeys []string) map[string]any {
+	signals := make(map[string]any, len(presenceKeys)+len(valueKeys))
+	for _, key := range presenceKeys {
+		if hasTelemetryEnvValue(key) {
+			signals[key] = true
+		}
+	}
+	for _, key := range valueKeys {
+		if value := telemetryEnvValue(key); value != "" {
+			signals[key] = value
+		}
+	}
+	if len(signals) == 0 {
+		return nil
+	}
+	return signals
+}
+
+func hasTelemetryEnvValue(key string) bool {
+	return strings.TrimSpace(os.Getenv(key)) != ""
+}
+
+func telemetryEnvValue(key string) string {
+	value := strings.TrimSpace(os.Getenv(key))
+	if value == "" {
+		return ""
+	}
+	if len(value) > maxTelemetryEnvValueLength {
+		return value[:maxTelemetryEnvValueLength]
+	}
+	return value
+}

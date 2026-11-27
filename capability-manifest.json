@@ -1,0 +1,3082 @@
+{
+  "version": 1,
+  "engines": [
+    "Supabase"
+  ],
+  "commands": [
+    {
+      "path": "ai-gateway",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway api-keys",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway api-keys list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway chat",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway chat completions",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway config",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway init",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway models",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway models list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway quota",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway quota get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway quota set-default",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway quota users",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway quota users get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway quota users list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway quota users set",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway status",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway test",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "ai-gateway usage",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth config",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth config get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth config set",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth hooks",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth hooks get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth hooks set",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth third-party",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth third-party add",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth third-party list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth third-party remove",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "auth third-party sync",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches children",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches create",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches delete",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches get-default",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches restart",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches restorable",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches restore",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches restore-window",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches set-default",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches update",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "branches update-studio-login",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "completion",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "virtual": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "completion bash",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "virtual": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "completion fish",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "virtual": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "completion powershell",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "virtual": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "completion zsh",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "virtual": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "configure",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "configure delete",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "configure get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "configure list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "configure set",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "computes",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "computes get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "computes list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "computes update",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db accounts",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db accounts create",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db accounts delete",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db accounts list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db accounts reset-password",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db advisors",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db api-config",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db api-config get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db api-config set",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db connection-string",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db databases",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db databases create",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db databases delete",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db databases list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "db query",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "endpoints",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "endpoints list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "functions",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "functions delete",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "functions deploy",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "functions download",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "functions list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "functions new",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "gen",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "gen types",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "init",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db bloat",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db blocking",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db cache-hit",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db calls",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db db-stats",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db index-sizes",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db index-stats",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db index-usage",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db locks",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db long-running-queries",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db outliers",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db replication-slots",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db role-configs",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db role-connections",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db role-stats",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db seq-scans",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db table-index-sizes",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db table-record-counts",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db table-sizes",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db table-stats",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db total-index-size",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db total-table-sizes",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db traffic-profile",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect db unused-indexes",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "inspect db vacuum-stats",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "inspect report",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "optional"
+      }
+    },
+    {
+      "path": "login",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "logout",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "mcp",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "mcp serve",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages bind",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages create",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages deploy",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages deployments",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages deployments list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages publish",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages sync",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages unbind",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "pages upload",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "projects",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "projects list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "projects search",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox code",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox code run",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox connect",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox create",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox exec",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files exists",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files info",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files mkdir",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files read",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files remove",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files rename",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox files write",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox health",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox info",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox kill",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox logs",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox metrics",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox port",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox port url",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox process",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox process start",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox quota",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox quota get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox quota set",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox quota users",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "sandbox timeout",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "secrets",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "secrets list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "secrets set",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "secrets unset",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "seed",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "seed buckets",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "skills",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "skills install",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "skills status",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "status",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "readonly",
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage buckets",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage buckets create",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage buckets delete",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage buckets get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage buckets list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage buckets update",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage cp",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage ls",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage mv",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "storage rm",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "data",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "templates",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "templates list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "requires_confirmation": false,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "optional",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "update",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "local",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "none",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces api-keys",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces compute-settings",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces compute-settings get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces create",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces delete",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces deletion-protection",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces deletion-protection get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces network-acl",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces network-acl delete",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces network-acl get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces network-acl set",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces operations",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces overview",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "none",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces rename",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces start",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "reversible",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces stop",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "destructive",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces tags",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "optional",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces tags add",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "resources": {
+        "project": "optional",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces tags list",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "optional",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces tags remove",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "resources": {
+        "project": "optional",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces workspace-settings",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "write-capable",
+      "requires_confirmation": true,
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    },
+    {
+      "path": "workspaces workspace-settings get",
+      "engines": [
+        "Supabase"
+      ],
+      "plane": "control",
+      "mutation": "readonly",
+      "resources": {
+        "project": "required",
+        "workspace": "required",
+        "branch": "none",
+        "compute": "none"
+      }
+    }
+  ]
+}

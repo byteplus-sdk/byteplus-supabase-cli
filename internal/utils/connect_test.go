@@ -1,0 +1,304 @@
+// Copyright (c) 2026 BytePlus Pte. Ltd.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+// SPDX-License-Identifier: MIT
+
+// Copyright (c) 2021 Supabase, Inc. and contributors
+//
+// This file has been modified by BytePlus Pte. Ltd.
+//
+// Original file was released under MIT License, with the full license text
+// available at https://github.com/supabase/cli/blob/main/LICENSE.
+//
+// This modified file is released under the same license.
+
+package utils
+
+import (
+	"context"
+	"net"
+	"net/http"
+	"testing"
+
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/testing/apitest"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils/cloudflare"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/pkg/pgtest"
+	"github.com/go-errors/errors"
+	"github.com/h2non/gock"
+	"github.com/jackc/pgconn"
+	"github.com/jackc/pgx/v4"
+	"github.com/spf13/viper"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+var dbConfig = pgconn.Config{
+	Host:     GetSupabaseDbHost(apitest.RandomProjectRef()),
+	Port:     6543,
+	User:     "admin",
+	Password: "password",
+	Database: "postgres",
+}
+
+var (
+	PG13_POOLER_URL = "postgres://postgres:[YOUR-PASSWORD]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?options=reference%3Dzupyfdrjfhbeevcogohz"
+	PG15_POOLER_URL = "postgres://postgres.zupyfdrjfhbeevcogohz:[YOUR-PASSWORD]@fly-0-sin.pooler.supabase.com:6543/postgres"
+)
+
+func TestConnectByConfig(t *testing.T) {
+	t.Run("connects to remote postgres with DoH", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = ""
+		DNSResolver.Value = DNS_OVER_HTTPS
+		// Setup http mock
+		defer gock.OffAll()
+		// pgx makes 2 calls to resolve ip for each connect request
+		gock.New("https://1.1.1.1").
+			Get("/dns-query").
+			MatchParam("name", dbConfig.Host).
+			MatchHeader("accept", "application/dns-json").
+			Reply(http.StatusOK).
+			JSON(&cloudflare.DNSResponse{Answer: []cloudflare.DNSAnswer{
+				{Type: cloudflare.TypeA, Data: "127.0.0.1"},
+			}})
+		gock.New("https://1.1.1.1").
+			Get("/dns-query").
+			MatchParam("name", dbConfig.Host).
+			MatchHeader("accept", "application/dns-json").
+			Reply(http.StatusOK).
+			JSON(&cloudflare.DNSResponse{Answer: []cloudflare.DNSAnswer{
+				{Type: cloudflare.TypeA, Data: "127.0.0.1"},
+			}})
+		// Setup mock postgres
+		conn := pgtest.NewConn()
+		defer conn.Close(t)
+		// Run test
+		c, err := ConnectByConfig(context.Background(), dbConfig, conn.Intercept)
+		require.NoError(t, err)
+		defer c.Close(context.Background())
+		assert.NoError(t, err)
+	})
+
+	t.Run("connects with unescaped db password", func(t *testing.T) {
+		DNSResolver.Value = DNS_GO_NATIVE
+		// Setup mock postgres
+		conn := pgtest.NewConn()
+		defer conn.Close(t)
+		// Run test
+		config := *dbConfig.Copy()
+		config.Host = "localhost"
+		config.Password = "pass word"
+		c, err := ConnectByConfig(context.Background(), config, conn.Intercept)
+		require.NoError(t, err)
+		defer c.Close(context.Background())
+		assert.Equal(t, config.Password, c.Config().Password)
+	})
+
+	t.Run("no retry on connecting successfully with pooler", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = PG15_POOLER_URL
+		DNSResolver.Value = DNS_GO_NATIVE
+		// Setup mock postgres
+		conn := pgtest.NewConn()
+		defer conn.Close(t)
+		// Run test
+		c, err := ConnectByConfig(context.Background(), dbConfig, conn.Intercept)
+		// Check error
+		require.NoError(t, err)
+		defer c.Close(context.Background())
+		assert.Empty(t, apitest.ListUnmatchedRequests())
+	})
+
+	t.Run("fallback to postgres port on dial error", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = PG15_POOLER_URL
+		DNSResolver.Value = DNS_OVER_HTTPS
+		netErr := errors.New("network error")
+		// Setup http mock
+		defer gock.OffAll()
+		gock.New("https://1.1.1.1").
+			Get("/dns-query").
+			MatchParam("name", dbConfig.Host).
+			MatchHeader("accept", "application/dns-json").
+			ReplyError(&net.OpError{Op: "dial", Err: netErr})
+		gock.New("https://1.1.1.1").
+			Get("/dns-query").
+			MatchParam("name", "fly-0-sin.pooler.supabase.com").
+			MatchHeader("accept", "application/dns-json").
+			ReplyError(&net.OpError{Op: "dial", Err: netErr})
+		// Run test
+		_, err := ConnectByConfig(context.Background(), dbConfig)
+		// Check error
+		require.ErrorIs(t, err, netErr)
+		assert.Empty(t, apitest.ListUnmatchedRequests())
+	})
+}
+
+func TestConnectLocal(t *testing.T) {
+	t.Run("connects with debug log", func(t *testing.T) {
+		viper.Set("DEBUG", true)
+		_, err := ConnectLocalPostgres(context.Background(), pgconn.Config{Host: "0", Port: 6543})
+		assert.ErrorContains(t, err, "failed to connect to postgres")
+	})
+
+	t.Run("throws error on invalid port", func(t *testing.T) {
+		Config.Db.Port = 0
+		_, err := ConnectLocalPostgres(context.Background(), pgconn.Config{})
+		assert.ErrorContains(t, err, "invalid port (outside range)")
+	})
+}
+
+func TestSetupDebugPGX(t *testing.T) {
+	t.Run("preserves tls connections", func(t *testing.T) {
+		config, err := pgx.ParseConfig("postgresql://postgres:password@db.example.com/postgres?sslmode=require")
+		require.NoError(t, err)
+		require.NotNil(t, config.TLSConfig)
+
+		tlsConfig := config.TLSConfig
+		setupDebugPGX(config)
+
+		assert.Same(t, tlsConfig, config.TLSConfig)
+	})
+}
+
+func TestPoolerConfig(t *testing.T) {
+	oldProfile := CurrentProfile
+	CurrentProfile = allProfiles[0]
+	defer t.Cleanup(func() { CurrentProfile = oldProfile })
+
+	t.Run("parses options ref", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = PG13_POOLER_URL
+		assert.NotNil(t, GetPoolerConfig("zupyfdrjfhbeevcogohz"))
+	})
+
+	t.Run("parses username ref", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = PG15_POOLER_URL
+		assert.NotNil(t, GetPoolerConfig("zupyfdrjfhbeevcogohz"))
+	})
+
+	t.Run("returns nil on missing url", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = ""
+		assert.Nil(t, GetPoolerConfig("zupyfdrjfhbeevcogohz"))
+	})
+
+	t.Run("returns nil on malformed url", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = "malformed"
+		assert.Nil(t, GetPoolerConfig("zupyfdrjfhbeevcogohz"))
+	})
+
+	t.Run("returns nil on mismatched project", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = PG13_POOLER_URL
+		assert.Nil(t, GetPoolerConfig("nlhaskwsizylhnffaqkd"))
+		Config.Db.Pooler.ConnectionString = PG15_POOLER_URL
+		assert.Nil(t, GetPoolerConfig("nlhaskwsizylhnffaqkd"))
+	})
+
+	t.Run("returns nil on invalid host", func(t *testing.T) {
+		Config.Db.Pooler.ConnectionString = "postgres://postgres.zupyfdrjfhbeevcogohz:[YOUR-PASSWORD]@localhost:6543/postgres"
+		assert.Nil(t, GetPoolerConfig("zupyfdrjfhbeevcogohz"))
+	})
+}
+
+func TestSetConnectSuggestion(t *testing.T) {
+	oldProfile := CurrentProfile
+	CurrentProfile = allProfiles[0]
+	defer t.Cleanup(func() { CurrentProfile = oldProfile })
+
+	cases := []struct {
+		name       string
+		err        error
+		suggestion string
+		debug      bool
+	}{
+		{
+			name:       "no-op on nil error",
+			err:        nil,
+			suggestion: "",
+		},
+		{
+			name:       "no-op on unrecognised error",
+			err:        errors.New("some unknown error"),
+			suggestion: "",
+		},
+		{
+			name:       "connection refused",
+			err:        errors.New("connect: connection refused"),
+			suggestion: "Make sure your local IP is allowed in Network Restrictions and Network Bans",
+		},
+		{
+			name:       "address not in allow list",
+			err:        errors.New("server error (FATAL: Address not in tenant allow_list: {1,2,3} (SQLSTATE XX000))"),
+			suggestion: "Make sure your local IP is allowed in Network Restrictions and Network Bans",
+		},
+		{
+			name:       "ssl required without debug flag",
+			err:        errors.New("SSL connection is required"),
+			suggestion: "",
+		},
+		{
+			name:       "ssl required with debug flag",
+			err:        errors.New("SSL connection is required"),
+			debug:      true,
+			suggestion: "SSL connection debugging is not supported for this connection",
+		},
+		{
+			name:       "wrong password via SCRAM",
+			err:        errors.New("SCRAM exchange: Wrong password"),
+			suggestion: "Connect to your database by setting the env var correctly: SUPABASE_DB_PASSWORD",
+		},
+		{
+			name:       "failed SASL auth",
+			err:        errors.New("failed SASL auth"),
+			suggestion: "Connect to your database by setting the env var correctly: SUPABASE_DB_PASSWORD",
+		},
+		{
+			name:       "no route to host",
+			err:        errors.New("connect: no route to host"),
+			suggestion: "Make sure your project exists on profile: " + CurrentProfile.Name,
+		},
+		{
+			name:       "tenant or user not found",
+			err:        errors.New("Tenant or user not found"),
+			suggestion: "Make sure your project exists on profile: " + CurrentProfile.Name,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			CmdSuggestion = ""
+			viper.Set("DEBUG", tc.debug)
+			SetConnectSuggestion(tc.err)
+			if tc.suggestion == "" {
+				assert.Empty(t, CmdSuggestion)
+			} else {
+				assert.Contains(t, CmdSuggestion, tc.suggestion)
+			}
+		})
+	}
+}
+
+func TestPostgresURL(t *testing.T) {
+	url := ToPostgresURL(pgconn.Config{
+		Host:     "2406:da18:4fd:9b0d:80ec:9812:3e65:450b",
+		Port:     5432,
+		User:     "postgres",
+		Password: "!@#$%^&*()",
+		RuntimeParams: map[string]string{
+			"options": "test",
+		},
+	})
+	assert.Equal(t, `postgresql://postgres:%21%40%23$%25%5E&%2A%28%29@[2406:da18:4fd:9b0d:80ec:9812:3e65:450b]:5432/?connect_timeout=10&options=test`, url)
+}

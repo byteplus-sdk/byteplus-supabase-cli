@@ -1,0 +1,75 @@
+// Copyright (c) 2026 BytePlus Pte. Ltd.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+// SPDX-License-Identifier: MIT
+
+package stop
+
+import (
+	"context"
+	_ "embed"
+	"fmt"
+	"io"
+
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils/flags"
+	"github.com/docker/docker/api/types/volume"
+	"github.com/spf13/afero"
+)
+
+func Run(ctx context.Context, backup bool, projectId string, all bool, fsys afero.Fs) error {
+	var searchProjectIdFilter string
+	if !all {
+		// Sanity checks.
+		if len(projectId) > 0 {
+			utils.Config.ProjectId = projectId
+		} else if err := flags.LoadConfig(fsys); err != nil {
+			return err
+		}
+		searchProjectIdFilter = utils.Config.ProjectId
+	}
+
+	// Stop all services
+	if err := utils.RunProgram(ctx, func(p utils.Program, ctx context.Context) error {
+		w := utils.StatusWriter{Program: p}
+		return stop(ctx, backup, w, searchProjectIdFilter)
+	}); err != nil {
+		return err
+	}
+
+	fmt.Println("Stopped " + utils.Aqua("supabase") + " local development setup.")
+	if resp, err := utils.Docker.VolumeList(ctx, volume.ListOptions{
+		Filters: utils.CliProjectFilter(searchProjectIdFilter),
+	}); err == nil && len(resp.Volumes) > 0 {
+		if len(searchProjectIdFilter) > 0 {
+			listVolume := fmt.Sprintf("docker volume ls --filter label=%s=%s", utils.CliProjectLabel, searchProjectIdFilter)
+			utils.CmdSuggestion = "Local data are backed up to docker volume. Use docker to show them: " + utils.Aqua(listVolume)
+		} else {
+			listVolume := fmt.Sprintf("docker volume ls --filter label=%s", utils.CliProjectLabel)
+			utils.CmdSuggestion = "Local data are backed up to docker volume. Use docker to show them: " + utils.Aqua(listVolume)
+		}
+	}
+	return nil
+}
+
+func stop(ctx context.Context, backup bool, w io.Writer, projectId string) error {
+	utils.NoBackupVolume = !backup
+	return utils.DockerRemoveAll(ctx, w, projectId)
+}

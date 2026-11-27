@@ -1,0 +1,6 @@
+
+<project version="1">
+  <component name="DenoSettings">
+    <option name="useDeno" value="true" />
+  </component>
+</project>

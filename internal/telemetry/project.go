@@ -1,0 +1,131 @@
+// Copyright (c) 2026 BytePlus Pte. Ltd.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+// SPDX-License-Identifier: MIT
+
+package telemetry
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/pkg/api"
+	"github.com/go-errors/errors"
+	"github.com/spf13/afero"
+)
+
+type LinkedProject struct {
+	Ref              string `json:"ref"`
+	Name             string `json:"name"`
+	OrganizationID   string `json:"organization_id"`
+	OrganizationSlug string `json:"organization_slug"`
+}
+
+func linkedProjectPath() string {
+	return filepath.Join(utils.TempDir, "linked-project.json")
+}
+
+func SaveLinkedProject(project api.V1ProjectWithDatabaseResponse, fsys afero.Fs) error {
+	linked := LinkedProject{
+		Ref:              project.Ref,
+		Name:             project.Name,
+		OrganizationID:   project.OrganizationId,
+		OrganizationSlug: project.OrganizationSlug,
+	}
+	contents, err := json.Marshal(linked)
+	if err != nil {
+		return errors.Errorf("failed to encode linked project: %w", err)
+	}
+	return utils.WriteFile(linkedProjectPath(), contents, fsys)
+}
+
+func LoadLinkedProject(fsys afero.Fs) (LinkedProject, error) {
+	contents, err := afero.ReadFile(fsys, linkedProjectPath())
+	if err != nil {
+		return LinkedProject{}, err
+	}
+	var linked LinkedProject
+	if err := json.Unmarshal(contents, &linked); err != nil {
+		return LinkedProject{}, errors.Errorf("failed to parse linked project: %w", err)
+	}
+	return linked, nil
+}
+
+// HasLinkedProject reports whether a cached linked-project.json exists.
+func HasLinkedProject(fsys afero.Fs) bool {
+	_, err := LoadLinkedProject(fsys)
+	return err == nil
+}
+
+// CacheProjectAndIdentifyGroups writes project metadata to linked-project.json
+// and fires GroupIdentify for the org and project so PostHog has group metadata.
+// This matches the behavior of the `supabase link` flow.
+//
+// The caller is responsible for fetching the project from the API and checking
+// auth — this function only handles caching and PostHog group identification.
+//
+// Best-effort: logs errors to debug output, never returns them.
+func CacheProjectAndIdentifyGroups(project api.V1ProjectWithDatabaseResponse, service *Service, fsys afero.Fs) {
+	if err := SaveLinkedProject(project, fsys); err != nil {
+		fmt.Fprintln(utils.GetDebugLogger(), err)
+	}
+	if service == nil {
+		return
+	}
+	if project.OrganizationId != "" {
+		if err := service.GroupIdentify(GroupOrganization, project.OrganizationId, map[string]any{
+			"organization_slug": project.OrganizationSlug,
+		}); err != nil {
+			fmt.Fprintln(utils.GetDebugLogger(), err)
+		}
+	}
+	if project.Ref != "" {
+		if err := service.GroupIdentify(GroupProject, project.Ref, map[string]any{
+			"name":              project.Name,
+			"organization_slug": project.OrganizationSlug,
+		}); err != nil {
+			fmt.Fprintln(utils.GetDebugLogger(), err)
+		}
+	}
+}
+
+func linkedProjectGroups(fsys afero.Fs) map[string]string {
+	linked, err := LoadLinkedProject(fsys)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return nil
+	}
+	groups := make(map[string]string, 2)
+	if linked.OrganizationID != "" {
+		groups[GroupOrganization] = linked.OrganizationID
+	}
+	if linked.Ref != "" {
+		groups[GroupProject] = linked.Ref
+	}
+	if len(groups) == 0 {
+		return nil
+	}
+	return groups
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@byteplus-supabase/cli",
+  "version": "0.0.0",
+  "description": "BytePlus Supabase CLI",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/byteplus-sdk/byteplus-supabase-cli.git"
+  },
+  "homepage": "https://github.com/byteplus-sdk/byteplus-supabase-cli",
+  "bugs": "https://github.com/byteplus-sdk/byteplus-supabase-cli/issues",
+  "license": "MIT",
+  "author": "BytePlus Pte. Ltd.",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "engines": {
+    "npm": ">=8"
+  },
+  "files": [
+    "bin/cli.js",
+    "bin/install.js",
+    "skills/byteplus-supabase/"
+  ],
+  "scripts": {
+    "license:headers": "node scripts/license-headers.mjs",
+    "license:check": "node scripts/license-headers.mjs --check",
+    "release": "node scripts/release.mjs",
+    "release:dry": "node scripts/release.mjs --dry-run",
+    "capability:generate": "node scripts/generate-capability-artifacts.mjs",
+    "test:npm": "node --test scripts/install.global-prefix.test.mjs scripts/release.contract.test.mjs scripts/package.smoke.test.mjs"
+  },
+  "bin": {
+    "byteplus-supabase-cli": "bin/cli.js"
+  },
+  "optionalDependencies": {
+    "@byteplus-supabase/cli-darwin-x64": "0.0.0",
+    "@byteplus-supabase/cli-darwin-arm64": "0.0.0",
+    "@byteplus-supabase/cli-linux-x64": "0.0.0",
+    "@byteplus-supabase/cli-linux-arm64": "0.0.0",
+    "@byteplus-supabase/cli-win32-x64": "0.0.0",
+    "@byteplus-supabase/cli-win32-arm64": "0.0.0"
+  }
+}

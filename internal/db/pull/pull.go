@@ -1,0 +1,278 @@
+// Copyright (c) 2026 BytePlus Pte. Ltd.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+// SPDX-License-Identifier: MIT
+
+// Copyright (c) 2021 Supabase, Inc. and contributors
+//
+// This file has been modified by BytePlus Pte. Ltd.
+//
+// Original file was released under MIT License, with the full license text
+// available at https://github.com/supabase/cli/blob/main/LICENSE.
+//
+// This modified file is released under the same license.
+
+package pull
+
+import (
+	"bytes"
+	"context"
+	_ "embed"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/db/declarative"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/db/diff"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/db/dump"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/db/start"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/migration/format"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/migration/list"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/migration/new"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/migration/repair"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/pkg/migration"
+	"github.com/go-errors/errors"
+	"github.com/jackc/pgconn"
+	"github.com/jackc/pgx/v4"
+	"github.com/spf13/afero"
+	"github.com/spf13/viper"
+)
+
+var (
+	errMissing  = errors.New("No migrations found")
+	errInSync   = errors.New("No schema changes found")
+	errConflict = errors.Errorf("The remote database's migration history does not match local files in %s directory.", utils.MigrationsDir)
+)
+
+func Run(ctx context.Context, schema []string, config pgconn.Config, name string, usePgDelta bool, usePgDeltaDiff bool, differ diff.DiffFunc, fsys afero.Fs, options ...func(*pgx.ConnConfig)) error {
+	// 1. Check postgres connection
+	conn, err := utils.ConnectByConfig(ctx, config, options...)
+	if err != nil {
+		return err
+	}
+	defer conn.Close(context.Background())
+	// In experimental mode, allow db pull to switch from migration-file output to
+	// declarative-file output through pg-delta when explicitly requested.
+	if usePgDelta {
+		return pullDeclarativePgDelta(ctx, schema, config, fsys, options...)
+	}
+	if viper.GetBool("EXPERIMENTAL") {
+		var buf bytes.Buffer
+		if err := migration.DumpRole(ctx, config, &buf, dump.DockerExec); err != nil {
+			return err
+		}
+		if err := migration.DumpSchema(ctx, config, &buf, dump.DockerExec); err != nil {
+			return err
+		}
+		// TODO: handle managed schemas
+		return format.WriteStructuredSchemas(ctx, &buf, fsys)
+	}
+	// 2. Pull schema
+	timestamp := utils.GetCurrentTimestamp()
+	path := new.GetMigrationPath(timestamp, name)
+	if err := run(ctx, schema, path, conn, usePgDeltaDiff, differ, fsys); err != nil {
+		return err
+	}
+	// 3. Insert a row to `schema_migrations`
+	fmt.Fprintln(os.Stderr, "Schema written to "+utils.Bold(path))
+	if shouldUpdate, err := utils.NewConsole().PromptYesNo(ctx, "Update remote migration history table?", true); err != nil {
+		return err
+	} else if shouldUpdate {
+		return repair.UpdateMigrationTable(ctx, conn, []string{timestamp}, repair.Applied, false, fsys)
+	}
+	return nil
+}
+
+// RunSchemaSnapshot generates a local migration file from the current remote
+// schema without reading or updating remote migration history.
+func RunSchemaSnapshot(ctx context.Context, schema []string, config pgconn.Config, name string, fsys afero.Fs) error {
+	timestamp := utils.GetCurrentTimestamp()
+	path := new.GetMigrationPath(timestamp, name)
+	fmt.Fprintln(os.Stderr, "Dumping schema from remote database...")
+	if err := utils.MkdirIfNotExistFS(fsys, filepath.Dir(path)); err != nil {
+		return err
+	}
+	f, err := fsys.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+	if err != nil {
+		return errors.Errorf("failed to open dump file: %w", err)
+	}
+	defer f.Close()
+	if err := migration.DumpSchema(ctx, config, f, dump.DockerExec, migration.WithSchema(schema...)); err != nil {
+		return err
+	}
+	fmt.Fprintln(os.Stderr, "Schema written to "+utils.Bold(path))
+	return nil
+}
+
+// pullDeclarativePgDelta exports remote schema into declarative SQL files by
+// diffing against an empty shadow baseline with pg-delta declarative export.
+//
+// This path is separate from run() because it does not produce or update
+// timestamped migration files.
+func pullDeclarativePgDelta(ctx context.Context, schema []string, config pgconn.Config, fsys afero.Fs, options ...func(*pgx.ConnConfig)) error {
+	fmt.Fprintln(os.Stderr, "Preparing declarative schema export using pg-delta...")
+	shadow, err := diff.CreateShadowDatabase(ctx, utils.Config.Db.ShadowPort)
+	if err != nil {
+		return err
+	}
+	defer utils.DockerRemove(shadow)
+	if err := start.WaitForHealthyService(ctx, utils.Config.Db.HealthTimeout, shadow); err != nil {
+		return err
+	}
+	shadowConfig := pgconn.Config{
+		Host:     utils.Config.Hostname,
+		Port:     utils.Config.Db.ShadowPort,
+		User:     "postgres",
+		Password: utils.Config.Db.Password,
+		Database: "postgres",
+	}
+	formatOptions := ""
+	if utils.Config.Experimental.PgDelta != nil {
+		formatOptions = strings.TrimSpace(utils.Config.Experimental.PgDelta.FormatOptions)
+	}
+	exported, err := diff.DeclarativeExportPgDelta(ctx, shadowConfig, config, schema, formatOptions, options...)
+	if err != nil {
+		return err
+	}
+	if err := declarative.WriteDeclarativeSchemas(exported, fsys); err != nil {
+		return err
+	}
+	fmt.Fprintln(os.Stderr, "Declarative schema written to "+utils.Bold(utils.GetDeclarativeDir()))
+	return nil
+}
+
+func run(ctx context.Context, schema []string, path string, conn *pgx.Conn, usePgDeltaDiff bool, differ diff.DiffFunc, fsys afero.Fs) error {
+	config := conn.Config().Config
+	// 1. Assert `supabase/migrations` and `schema_migrations` are in sync.
+	if err := assertRemoteInSync(ctx, conn, fsys); errors.Is(err, errMissing) {
+		// Ignore schemas flag when working on the initial pull
+		if err = dumpRemoteSchema(ctx, path, config, fsys); err != nil {
+			return err
+		}
+		// Run a second pass to pull in changes from default privileges and managed schemas
+		if err = diffRemoteSchema(ctx, nil, path, config, usePgDeltaDiff, differ, fsys); errors.Is(err, errInSync) {
+			err = nil
+		}
+		return err
+	} else if err != nil {
+		return err
+	}
+	// 2. Fetch remote schema changes
+	return diffRemoteSchema(ctx, schema, path, config, usePgDeltaDiff, differ, fsys)
+}
+
+func dumpRemoteSchema(ctx context.Context, path string, config pgconn.Config, fsys afero.Fs) error {
+	// Special case if this is the first migration
+	fmt.Fprintln(os.Stderr, "Dumping schema from remote database...")
+	if err := utils.MkdirIfNotExistFS(fsys, filepath.Dir(path)); err != nil {
+		return err
+	}
+	f, err := fsys.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+	if err != nil {
+		return errors.Errorf("failed to open dump file: %w", err)
+	}
+	defer f.Close()
+	return migration.DumpSchema(ctx, config, f, dump.DockerExec)
+}
+
+func diffRemoteSchema(ctx context.Context, schema []string, path string, config pgconn.Config, usePgDeltaDiff bool, differ diff.DiffFunc, fsys afero.Fs) error {
+	// Diff remote db (source) & shadow db (target) and write it as a new migration.
+	output, err := diff.DiffDatabase(ctx, schema, config, os.Stderr, fsys, differ, usePgDeltaDiff)
+	if err != nil {
+		return err
+	}
+	if trimmed := strings.TrimSpace(output); len(trimmed) == 0 {
+		return errors.New(errInSync)
+	}
+	// Append to existing migration file since we run this after dump
+	f, err := fsys.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
+	if err != nil {
+		return errors.Errorf("failed to open migration file: %w", err)
+	}
+	defer f.Close()
+	if _, err := f.WriteString(output); err != nil {
+		return errors.Errorf("failed to write migration file: %w", err)
+	}
+	return nil
+}
+
+func assertRemoteInSync(ctx context.Context, conn *pgx.Conn, fsys afero.Fs) error {
+	remoteMigrations, err := migration.ListRemoteMigrations(ctx, conn)
+	if err != nil {
+		return err
+	}
+	localMigrations, err := list.LoadLocalVersions(fsys)
+	if err != nil {
+		return err
+	}
+	// Find any mismatch between local and remote migrations
+	var extraRemote, extraLocal []string
+	for i, j := 0, 0; i < len(remoteMigrations) || j < len(localMigrations); {
+		remoteTimestamp := math.MaxInt
+		if i < len(remoteMigrations) {
+			if remoteTimestamp, err = strconv.Atoi(remoteMigrations[i]); err != nil {
+				i++
+				continue
+			}
+		}
+		localTimestamp := math.MaxInt
+		if j < len(localMigrations) {
+			if localTimestamp, err = strconv.Atoi(localMigrations[j]); err != nil {
+				j++
+				continue
+			}
+		}
+		// Top to bottom chronological order
+		if localTimestamp < remoteTimestamp {
+			extraLocal = append(extraLocal, localMigrations[j])
+			j++
+		} else if remoteTimestamp < localTimestamp {
+			extraRemote = append(extraRemote, remoteMigrations[i])
+			i++
+		} else {
+			i++
+			j++
+		}
+	}
+	// Suggest delete local migrations / reset migration history
+	if len(extraRemote)+len(extraLocal) > 0 {
+		utils.CmdSuggestion = suggestMigrationRepair(extraRemote, extraLocal)
+		return errors.New(errConflict)
+	}
+	if len(localMigrations) == 0 {
+		return errors.New(errMissing)
+	}
+	return nil
+}
+
+func suggestMigrationRepair(extraRemote, extraLocal []string) string {
+	result := fmt.Sprintln("\nMake sure your local git repo is up-to-date. If the error persists, try repairing the migration history table:")
+	for _, version := range extraRemote {
+		result += fmt.Sprintln(utils.Bold("supabase migration repair --status reverted " + version))
+	}
+	for _, version := range extraLocal {
+		result += fmt.Sprintln(utils.Bold("supabase migration repair --status applied " + version))
+	}
+	return result
+}

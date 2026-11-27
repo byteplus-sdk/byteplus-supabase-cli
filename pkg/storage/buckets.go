@@ -1,0 +1,117 @@
+// Copyright (c) 2026 BytePlus Pte. Ltd.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+// SPDX-License-Identifier: MIT
+
+// Copyright (c) 2021 Supabase, Inc. and contributors
+//
+// This file has been modified by BytePlus Pte. Ltd.
+//
+// Original file was released under MIT License, with the full license text
+// available at https://github.com/supabase/cli/blob/main/LICENSE.
+//
+// This modified file is released under the same license.
+
+package storage
+
+import (
+	"context"
+	"net/http"
+
+	"github.com/byteplus-sdk/byteplus-supabase-cli/pkg/fetcher"
+)
+
+type BucketResponse struct {
+	Id               string   `json:"id"`                 // "test"
+	Name             string   `json:"name"`               // "test"
+	Owner            string   `json:"owner"`              // ""
+	Public           bool     `json:"public"`             // true
+	FileSizeLimit    *int     `json:"file_size_limit"`    // null
+	AllowedMimeTypes []string `json:"allowed_mime_types"` // null
+	CreatedAt        string   `json:"created_at"`         // "2023-10-13T17:48:58.491Z"
+	UpdatedAt        string   `json:"updated_at"`         // "2023-10-13T17:48:58.491Z"
+}
+
+func (s *StorageAPI) ListBuckets(ctx context.Context) ([]BucketResponse, error) {
+	resp, err := s.Send(ctx, http.MethodGet, "/storage/v1/bucket", nil)
+	if err != nil {
+		return nil, err
+	}
+	return fetcher.ParseJSON[[]BucketResponse](resp.Body)
+}
+
+func (s *StorageAPI) GetBucket(ctx context.Context, bucketID string) (BucketResponse, error) {
+	resp, err := s.Send(ctx, http.MethodGet, "/storage/v1/bucket/"+bucketID, nil)
+	if err != nil {
+		return BucketResponse{}, err
+	}
+	return fetcher.ParseJSON[BucketResponse](resp.Body)
+}
+
+type CreateBucketRequest struct {
+	Name             string   `json:"name"`                         // "string",
+	Id               string   `json:"id,omitempty"`                 // "string",
+	Public           *bool    `json:"public,omitempty"`             // false,
+	FileSizeLimit    int64    `json:"file_size_limit,omitempty"`    // 0,
+	AllowedMimeTypes []string `json:"allowed_mime_types,omitempty"` // ["string"]
+}
+
+type CreateBucketResponse struct {
+	Name string `json:"name"`
+}
+
+func (s *StorageAPI) CreateBucket(ctx context.Context, body CreateBucketRequest) (CreateBucketResponse, error) {
+	resp, err := s.Send(ctx, http.MethodPost, "/storage/v1/bucket", body)
+	if err != nil {
+		return CreateBucketResponse{}, err
+	}
+	return fetcher.ParseJSON[CreateBucketResponse](resp.Body)
+}
+
+type UpdateBucketRequest struct {
+	Id               string   `json:"-"`
+	Public           *bool    `json:"public,omitempty"`             // false,
+	FileSizeLimit    int64    `json:"file_size_limit,omitempty"`    // 0,
+	AllowedMimeTypes []string `json:"allowed_mime_types,omitempty"` // ["string"]
+}
+
+type UpdateBucketResponse struct {
+	Message string `json:"message"`
+}
+
+func (s *StorageAPI) UpdateBucket(ctx context.Context, body UpdateBucketRequest) (UpdateBucketResponse, error) {
+	resp, err := s.Send(ctx, http.MethodPut, "/storage/v1/bucket/"+body.Id, body)
+	if err != nil {
+		return UpdateBucketResponse{}, err
+	}
+	return fetcher.ParseJSON[UpdateBucketResponse](resp.Body)
+}
+
+type DeleteBucketResponse struct {
+	Message string `json:"message"`
+}
+
+func (s *StorageAPI) DeleteBucket(ctx context.Context, bucketId string) (DeleteBucketResponse, error) {
+	resp, err := s.Send(ctx, http.MethodDelete, "/storage/v1/bucket/"+bucketId, nil)
+	if err != nil {
+		return DeleteBucketResponse{}, err
+	}
+	return fetcher.ParseJSON[DeleteBucketResponse](resp.Body)
+}

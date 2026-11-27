@@ -1,0 +1,128 @@
+// Copyright (c) 2026 BytePlus Pte. Ltd.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+// SPDX-License-Identifier: MIT
+
+// Copyright (c) 2021 Supabase, Inc. and contributors
+//
+// This file has been modified by BytePlus Pte. Ltd.
+//
+// Original file was released under MIT License, with the full license text
+// available at https://github.com/supabase/cli/blob/main/LICENSE.
+//
+// This modified file is released under the same license.
+
+package set
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils/flags"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/pkg/api"
+	"github.com/go-errors/errors"
+	"github.com/joho/godotenv"
+	"github.com/spf13/afero"
+)
+
+func Run(ctx context.Context, projectRef, envFilePath string, args []string, fsys afero.Fs) error {
+	// 1. Sanity checks.
+	if err := flags.LoadConfig(fsys); err != nil {
+		fmt.Fprintln(utils.GetDebugLogger(), err)
+	}
+	secrets, err := parseSecrets(envFilePath, fsys, args...)
+	if err != nil {
+		return err
+	}
+	if len(secrets) == 0 {
+		return errors.New("No arguments found. Use --env-file to read from a .env file.")
+	}
+	// 2. Set secret(s).
+	resp, err := utils.GetSupabase().V1BulkCreateSecretsWithResponse(ctx, projectRef, secrets)
+	if err != nil {
+		return errors.Errorf("failed to set secrets: %w", err)
+	} else if resp.StatusCode() != http.StatusCreated {
+		return errors.New("Unexpected error setting project secrets: " + string(resp.Body))
+	}
+	fmt.Println("Finished " + utils.Aqua("supabase secrets set") + ".")
+	return nil
+}
+
+func parseSecrets(envFilePath string, fsys afero.Fs, envArgs ...string) (api.CreateSecretBody, error) {
+	if len(envFilePath) > 0 && !filepath.IsAbs(envFilePath) {
+		envFilePath = filepath.Join(utils.CurrentDirAbs, envFilePath)
+	}
+	return ListSecrets(envFilePath, fsys, envArgs...)
+}
+
+func ListSecrets(envFilePath string, fsys afero.Fs, envArgs ...string) (api.CreateSecretBody, error) {
+	envMap := map[string]string{}
+	for name, secret := range utils.Config.EdgeRuntime.Secrets {
+		if len(secret.SHA256) > 0 {
+			envMap[name] = secret.Value
+		}
+	}
+	if len(envFilePath) > 0 {
+		parsed, err := parseEnvFile(envFilePath, fsys)
+		if err != nil {
+			return nil, err
+		}
+		maps.Copy(envMap, parsed)
+	}
+	for _, pair := range envArgs {
+		name, value, found := strings.Cut(pair, "=")
+		if !found {
+			return nil, errors.Errorf("Invalid secret pair: %s. Must be NAME=VALUE.", pair)
+		}
+		envMap[name] = value
+	}
+	var result api.CreateSecretBody
+	for name, value := range envMap {
+		// Lower case prefix is accepted by API
+		if strings.HasPrefix(name, "SUPABASE_") {
+			fmt.Fprintln(os.Stderr, "Env name cannot start with SUPABASE_, skipping: "+name)
+			continue
+		}
+		result = append(result, api.CreateSecretBody{{
+			Name:  name,
+			Value: value,
+		}}...)
+	}
+	return result, nil
+}
+
+func parseEnvFile(envFilePath string, fsys afero.Fs) (map[string]string, error) {
+	f, err := fsys.Open(envFilePath)
+	if err != nil {
+		return nil, errors.Errorf("failed to open env file: %w", err)
+	}
+	defer f.Close()
+	envMap, err := godotenv.Parse(f)
+	if err != nil {
+		return nil, errors.Errorf("failed to parse env file: %w", err)
+	}
+	return envMap, nil
+}

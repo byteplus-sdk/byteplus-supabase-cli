@@ -1,0 +1,4 @@
+interface:
+  display_name: "BytePlus Supabase MCP"
+  short_description: "Use BytePlus Supabase safely through an MCP client"
+  default_prompt: "Use $byteplus-supabase-mcp to perform the requested BytePlus Supabase operations with OAuth, explicit resource targeting, and confirmation before writes."

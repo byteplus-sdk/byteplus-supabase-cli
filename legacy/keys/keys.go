@@ -1,0 +1,97 @@
+// Copyright (c) 2026 BytePlus Pte. Ltd.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+// SPDX-License-Identifier: MIT
+
+package keys
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/byteplus-sdk/byteplus-supabase-cli/internal/utils"
+	"github.com/byteplus-sdk/byteplus-supabase-cli/pkg/config"
+	"github.com/go-errors/errors"
+	"github.com/spf13/afero"
+)
+
+type CustomName struct {
+	DbHost         string `env:"db.host,default=NEXT_PUBLIC_SUPABASE_URL"`
+	DbPassword     string `env:"db.password,default=SUPABASE_DB_PASSWORD"`
+	JWTSecret      string `env:"db.password,default=SUPABASE_AUTH_JWT_SECRET"`
+	AnonKey        string `env:"auth.anon_key,default=SUPABASE_AUTH_ANON_KEY"`
+	ServiceRoleKey string `env:"auth.service_role_key,default=SUPABASE_AUTH_SERVICE_ROLE_KEY"`
+}
+
+func Run(ctx context.Context, projectRef, format string, names CustomName, fsys afero.Fs) error {
+	branch := utils.GetGitBranch(fsys)
+	if err := GenerateSecrets(ctx, projectRef, branch, fsys); err != nil {
+		return err
+	}
+	return utils.EncodeOutput(format, os.Stdout, map[string]string{
+		names.DbHost:         fmt.Sprintf("%s-%s.fly.dev", projectRef, branch),
+		names.DbPassword:     utils.Config.Db.Password,
+		names.JWTSecret:      utils.Config.Auth.JwtSecret.Value,
+		names.AnonKey:        utils.Config.Auth.AnonKey.Value,
+		names.ServiceRoleKey: utils.Config.Auth.ServiceRoleKey.Value,
+	})
+}
+
+func GenerateSecrets(ctx context.Context, projectRef, branch string, fsys afero.Fs) error {
+	// Load JWT secret from api
+	resp, err := utils.GetSupabase().V1GetPostgrestServiceConfigWithResponse(ctx, projectRef)
+	if err != nil {
+		return errors.Errorf("failed to get postgrest config: %w", err)
+	}
+	if resp.JSON200 == nil {
+		return errors.New("Unexpected error retrieving JWT secret: " + string(resp.Body))
+	}
+	utils.Config.Auth.JwtSecret.Value = *resp.JSON200.JwtSecret
+	// Generate database password
+	key := strings.Join([]string{
+		projectRef,
+		utils.Config.Auth.JwtSecret.Value,
+		branch,
+	}, ":")
+	hash := sha256.Sum256([]byte(key))
+	utils.Config.Db.Password = hex.EncodeToString(hash[:])
+	// Generate JWT tokens
+	anonToken := config.CustomClaims{
+		Issuer: "supabase",
+		Ref:    projectRef,
+		Role:   "anon",
+	}.NewToken()
+	if utils.Config.Auth.AnonKey.Value, err = anonToken.SignedString([]byte(utils.Config.Auth.JwtSecret.Value)); err != nil {
+		return errors.Errorf("failed to sign anon key: %w", err)
+	}
+	serviceToken := config.CustomClaims{
+		Issuer: "supabase",
+		Ref:    projectRef,
+		Role:   "service_role",
+	}.NewToken()
+	if utils.Config.Auth.ServiceRoleKey.Value, err = serviceToken.SignedString([]byte(utils.Config.Auth.JwtSecret.Value)); err != nil {
+		return errors.Errorf("failed to sign service_role key: %w", err)
+	}
+	return nil
+}

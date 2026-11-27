@@ -1,0 +1,73 @@
+# Copyright (c) 2026 BytePlus Pte. Ltd.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+# SPDX-License-Identifier: MIT
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 * * *"
+    groups:
+      actions-major:
+        patterns:
+          - "*"
+  - package-ecosystem: "gomod"
+    directories:
+      - "/"
+      - "pkg"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 * * *"
+    groups:
+      go-minor:
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          - github.com/compose-spec/compose-go/v2
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 * * *"
+    groups:
+      npm-major:
+        patterns:
+          - "*"
+  - package-ecosystem: "docker"
+    directory: "pkg/config/templates"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 * * *"
+    commit-message:
+      prefix: "fix(docker): "
+    groups:
+      docker-minor:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "library/kong"
+      - dependency-name: "axllent/mailpit"
+      - dependency-name: "darthsim/imgproxy"
+      - dependency-name: "timberio/vector"
