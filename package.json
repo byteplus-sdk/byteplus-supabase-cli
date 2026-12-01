@@ -34,11 +34,11 @@
     "byteplus-supabase-cli": "bin/cli.js"
   },
   "optionalDependencies": {
-    "@byteplus-supabase/cli-darwin-x64": "0.0.0",
-    "@byteplus-supabase/cli-darwin-arm64": "0.0.0",
-    "@byteplus-supabase/cli-linux-x64": "0.0.0",
-    "@byteplus-supabase/cli-linux-arm64": "0.0.0",
-    "@byteplus-supabase/cli-win32-x64": "0.0.0",
-    "@byteplus-supabase/cli-win32-arm64": "0.0.0"
+    "@byteplus-supabase/cli-darwin-x64": "0.0.2",
+    "@byteplus-supabase/cli-darwin-arm64": "0.0.2",
+    "@byteplus-supabase/cli-linux-x64": "0.0.2",
+    "@byteplus-supabase/cli-linux-arm64": "0.0.2",
+    "@byteplus-supabase/cli-win32-x64": "0.0.2",
+    "@byteplus-supabase/cli-win32-arm64": "0.0.2"
   }
 }
